@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyclebound MVP - BTC Tower Defense</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    #app {
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .screen {
+      display: none;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #4fc3f7;
+    }
+
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px 5px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+    }
+
+    #gameCanvas {
+      border: 2px solid #4fc3f7;
+      border-radius: 5px;
+      display: block;
+      margin: 20px auto;
+      background: #000;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-around;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+
+    .hud-item {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 10px 20px;
+      border-radius: 5px;
+      margin: 5px;
+    }
+
+    .tower-selector {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .tower-button {
+      background: rgba(79, 195, 247, 0.3);
+      padding: 10px 15px;
+      border: 2px solid #4fc3f7;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .tower-button.selected {
+      background: rgba(102, 126, 234, 0.6);
+      border-color: #667eea;
+    }
+
+    .tower-button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .wave-info {
+      text-align: center;
+      font-size: 1.2em;
+      margin: 10px 0;
+    }
+
+    .wave-type-bull { color: #4caf50; }
+    .wave-type-bear { color: #f44336; }
+    .wave-type-doji { color: #ffeb3b; }
+    .wave-type-volatility { color: #ff9800; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Lobby Screen -->
+    <div id="lobbyScreen" class="screen active">
+      <h1>🌀 Cyclebound</h1>
+      <h2>BTC-Driven Tower Defense</h2>
+      
+      <div class="info-box">
+        <p>Apără-te împotriva wave-urilor generate de mișcările Bitcoin!</p>
+        <p>Conectează-ți wallet-ul MultiversX pentru a folosi NFT-urile tale.</p>
+      </div>
+
+      <button id="connectWalletBtn">🔗 Connect MultiversX Wallet</button>
+      
+      <div id="heroInfo" class="info-box" style="display: none;">
+        <h3>Hero Activ:</h3>
+        <p id="heroDetails"></p>
+      </div>
+
+      <button id="startRunBtn" style="display: none;">▶️ Fetch BTC & Start Run</button>
+      <div id="loadingMsg" style="display: none; text-align: center; margin: 20px;">
+        <p>⏳ Se încarcă date BTC...</p>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen">
+      <div class="wave-info">
+        <span>Wave: <strong id="currentWave">1</strong>/10</span>
+        <span id="waveType" class="wave-type-bull">BULL</span>
+      </div>
+
+      <div class="hud">
+        <div class="hud-item">⚡ Power: <strong id="powerPoints">100</strong></div>
+        <div class="hud-item">🌾 Farm Points: <strong id="farmPoints">0</strong></div>
+        <div class="hud-item">💰 Gold: <strong id="gold">50</strong></div>
+        <div class="hud-item">❤️ Lives: <strong id="lives">20</strong></div>
+      </div>
+
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <div class="tower-selector">
+        <button class="tower-button" data-tower="basic">Basic Tower (PP: 10)</button>
+        <button class="tower-button" data-tower="bull">Bull Tower (PP: 20, FP: 10)</button>
+        <button class="tower-button" data-tower="bear">Bear Tower (PP: 25, FP: 15)</button>
+        <button class="tower-button" data-tower="volatility">Volatility Beacon (PP: 30, FP: 20)</button>
+      </div>
+
+      <div style="text-align: center; margin: 15px 0;">
+        <button id="startWaveBtn">🚀 Start Wave</button>
+        <button id="pauseBtn">⏸️ Pause</button>
+      </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="endScreen" class="screen">
+      <h1>Run Complete!</h1>
+      
+      <div class="info-box">
+        <h3>Statistics:</h3>
+        <p>Highest Wave Reached: <strong id="finalWave">0</strong></p>
+        <p>Total Farm Points: <strong id="finalFP">0</strong></p>
+        <p>Gold Earned: <strong id="finalGold">0</strong></p>
+      </div>
+
+      <div id="waveTypesSummary" class="info-box">
+        <h3>Wave Types Encountered:</h3>
+        <p id="waveSummaryText"></p>
+      </div>
+
+      <button id="returnLobbyBtn">🏠 Return to Lobby</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
