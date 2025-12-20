@@ -25,6 +25,10 @@ export interface HeroNFT {
   maxWaveReached?: number;
   badges?: string[];
   powerCapacity: number; // Derived from rank/attributes
+  // Enhanced properties
+  passiveAbility?: string;
+  factionBonus?: string;
+  artworkUrl?: string;
 }
 
 export interface TowerNFT {
@@ -32,6 +36,9 @@ export interface TowerNFT {
   tokenId: string;
   towerType: string; // "BullTower" | "BearTower" | "VolatilityBeacon" | etc.
   rarity: Rarity;
+  // Enhanced properties
+  bonusDamage?: number; // Damage multiplier (e.g., 1.2 = +20%)
+  bonusRange?: number; // Range multiplier (e.g., 1.1 = +10%)
 }
 
 // ============================================
@@ -70,6 +77,7 @@ export interface TowerDefinition {
   farmPointCost: number; // 0 if NFT exists
   requiresNftTowerType?: string; // e.g., "BullTower"
   description: string;
+  specialMechanic?: string; // Description of special ability
 }
 
 export interface PlacedTower {
@@ -77,6 +85,7 @@ export interface PlacedTower {
   position: { x: number; y: number };
   lastFireTime: number;
   targetEnemyId: number | null;
+  instanceId?: string; // Unique ID for tracking state
 }
 
 // ============================================
@@ -93,6 +102,10 @@ export interface Enemy {
   pathIndex: number;
   alive: boolean;
   lootValue: number;
+  // Enhanced properties
+  stunned?: boolean;
+  stunnedUntil?: number;
+  marked?: boolean; // Marked by Whale Watcher
 }
 
 export interface Bullet {
@@ -103,6 +116,8 @@ export interface Bullet {
   vy: number;
   damage: number;
   targetEnemyId?: number;
+  // Enhanced properties
+  isFlashCrash?: boolean; // Flash Crash tower special shot
 }
 
 // ============================================
@@ -124,6 +139,9 @@ export interface RunState {
   waveActive: boolean;
   gameOver: boolean;
   victory: boolean;
+  // Enhanced properties
+  currentCandle?: OHLCCandle; // Current BTC candle for mechanics
+  killCount?: number; // Total kills this run
 }
 
 // ============================================
