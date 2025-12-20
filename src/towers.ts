@@ -1,41 +1,11 @@
-import { TowerDefinition, WaveType } from './types';
+import { TowerDefinition } from './types';
 
 /**
- * Advanced tower mechanics interface
- */
-export interface AdvancedTowerMechanic {
-  // Called when tower fires a bullet
-  onFire?: (towerId: string, gameState: any) => void;
-  // Called when tower's bullet kills an enemy
-  onKill?: (towerId: string, enemyId: number, gameState: any) => void;
-  // Called when wave changes
-  onWaveChange?: (towerId: string, newWave: any, gameState: any) => void;
-  // Passive effect that runs every frame
-  passiveEffect?: (towerId: string, gameState: any, deltaTime: number) => void;
-}
-
-/**
- * Tower state tracking for advanced mechanics
- */
-interface TowerState {
-  compoundInterestStacks: Map<string, number>; // towerId -> damage stacks
-  flashCrashCounters: Map<string, number>; // towerId -> shot counter
-  whaleWatcherMarks: Map<string, number>; // towerId -> enemy id
-}
-
-const towerState: TowerState = {
-  compoundInterestStacks: new Map(),
-  flashCrashCounters: new Map(),
-  whaleWatcherMarks: new Map()
-};
-
-/**
- * Tower Definitions - All available towers in the game
+ * Tower Definitions - Available towers in the game
+ * Expanded with advanced mechanics and unique abilities
  */
 export const TOWER_DEFINITIONS: TowerDefinition[] = [
-  // ============================================
-  // Basic Towers
-  // ============================================
+  // === BASIC TOWERS ===
   {
     id: 'basic',
     name: 'Basic Tower',
@@ -47,6 +17,8 @@ export const TOWER_DEFINITIONS: TowerDefinition[] = [
     farmPointCost: 0,
     description: 'Standard defense tower with balanced stats'
   },
+  
+  // === WAVE-SPECIFIC TOWERS ===
   {
     id: 'bull',
     name: 'Bull Tower',
@@ -57,7 +29,7 @@ export const TOWER_DEFINITIONS: TowerDefinition[] = [
     powerPointCost: 20,
     farmPointCost: 10,
     requiresNftTowerType: 'BullTower',
-    description: 'Fast-firing tower effective against bull waves'
+    description: '+50% fire rate during bull waves. Fast attacks, lower damage.'
   },
   {
     id: 'bear',
@@ -69,7 +41,7 @@ export const TOWER_DEFINITIONS: TowerDefinition[] = [
     powerPointCost: 25,
     farmPointCost: 15,
     requiresNftTowerType: 'BearTower',
-    description: 'Heavy damage tower for tanky enemies'
+    description: '+50% damage during bear waves. Heavy damage, slow fire rate.'
   },
   {
     id: 'volatility',
@@ -81,125 +53,147 @@ export const TOWER_DEFINITIONS: TowerDefinition[] = [
     powerPointCost: 30,
     farmPointCost: 20,
     requiresNftTowerType: 'VolatilityBeacon',
-    description: 'Area damage tower for high-volatility waves'
+    description: 'Area damage, +100% damage during volatility waves.'
   },
   
-  // ============================================
-  // Candlestick Towers
-  // ============================================
+  // === CANDLESTICK PATTERN TOWERS ===
   {
     id: 'wick_hunter',
     name: 'Wick Hunter',
     towerType: 'WickHunter',
-    baseDamage: 25,
+    baseDamage: 8,
     range: 200,
     fireRate: 0.8,
     powerPointCost: 35,
     farmPointCost: 25,
     requiresNftTowerType: 'WickHunter',
-    description: 'Long-range sniper. Bonus damage based on current candle wick-to-body ratio',
-    specialMechanic: 'Deals up to +100% damage when candles have large wicks'
+    description: 'Long-range sniper. Bonus damage based on current candle\'s wick-to-body ratio (up to +200%).'
   },
   {
     id: 'body_breaker',
     name: 'Body Breaker',
     towerType: 'BodyBreaker',
-    baseDamage: 18,
+    baseDamage: 12,
     range: 130,
     fireRate: 1.2,
-    powerPointCost: 30,
-    farmPointCost: 20,
+    powerPointCost: 28,
+    farmPointCost: 18,
     requiresNftTowerType: 'BodyBreaker',
-    description: 'Area damage scales with candle body size',
-    specialMechanic: 'Larger price movements = stronger attacks'
+    description: 'Area-of-effect tower. Damage scales with candle body size (10-40 dmg).'
+  },
+  {
+    id: 'gap_trader',
+    name: 'Gap Trader',
+    towerType: 'GapTrader',
+    baseDamage: 5,
+    range: 110,
+    fireRate: 1.5,
+    powerPointCost: 40,
+    farmPointCost: 30,
+    requiresNftTowerType: 'GapTrader',
+    description: 'Teleports hit enemy backward 20% on path. Detected price gaps = double knockback.'
   },
   
-  // ============================================
-  // Economic Towers
-  // ============================================
+  // === ECONOMIC TOWERS ===
   {
     id: 'compound_interest',
     name: 'Compound Interest',
     towerType: 'CompoundInterest',
-    baseDamage: 12,
-    range: 140,
+    baseDamage: 8,
+    range: 100,
     fireRate: 1.0,
     powerPointCost: 30,
-    farmPointCost: 25,
+    farmPointCost: 20,
     requiresNftTowerType: 'CompoundInterest',
-    description: 'Gains +1% damage per second up to 200%, resets on kill',
-    specialMechanic: 'Patience is rewarded with massive damage'
+    description: 'Gains +2% damage per second up to +200%. Resets on kill. High risk, high reward.'
+  },
+  {
+    id: 'stop_loss',
+    name: 'Stop Loss',
+    towerType: 'StopLoss',
+    baseDamage: 15,
+    range: 140,
+    fireRate: 0.3,
+    powerPointCost: 45,
+    farmPointCost: 35,
+    requiresNftTowerType: 'StopLoss',
+    description: 'Targets strongest enemy. When lives drop below 5, deals 500% damage for 10 seconds.'
   },
   {
     id: 'liquidity_pool',
     name: 'Liquidity Pool',
     towerType: 'LiquidityPool',
-    baseDamage: 8,
+    baseDamage: 6,
     range: 160,
-    fireRate: 0.7,
+    fireRate: 1.0,
     powerPointCost: 35,
-    farmPointCost: 30,
+    farmPointCost: 25,
     requiresNftTowerType: 'LiquidityPool',
-    description: 'Slows all enemies in range by 30% and generates +1 farm point per second',
-    specialMechanic: 'Support tower that provides passive income'
+    description: 'Slows all enemies in range by 40%. Generates +0.5 farm points per second.'
   },
   
-  // ============================================
-  // Advanced Mechanics Towers
-  // ============================================
+  // === ADVANCED MECHANIC TOWERS ===
   {
     id: 'fomo_accelerator',
     name: 'FOMO Accelerator',
     towerType: 'FOMOAccelerator',
-    baseDamage: 16,
+    baseDamage: 12,
     range: 120,
-    fireRate: 1.0,
-    powerPointCost: 25,
-    farmPointCost: 20,
-    description: '+50% fire rate during bull waves, -30% during bear waves',
-    specialMechanic: 'Adapts to market sentiment'
+    fireRate: 1.2,
+    powerPointCost: 32,
+    farmPointCost: 22,
+    requiresNftTowerType: 'FOMOAccelerator',
+    description: 'Adaptive tower: +50% fire rate during bull waves, -30% during bear waves.'
+  },
+  {
+    id: 'fear_greed',
+    name: 'Fear & Greed Index',
+    towerType: 'FearGreedIndex',
+    baseDamage: 14,
+    range: 135,
+    fireRate: 1.1,
+    powerPointCost: 38,
+    farmPointCost: 28,
+    requiresNftTowerType: 'FearGreedIndex',
+    description: 'Switches between single-target (high enemy count) and AoE (low enemy count) modes.'
   },
   {
     id: 'flash_crash',
     name: 'Flash Crash',
     towerType: 'FlashCrash',
-    baseDamage: 15,
-    range: 130,
-    fireRate: 1.3,
-    powerPointCost: 35,
-    farmPointCost: 25,
+    baseDamage: 10,
+    range: 115,
+    fireRate: 1.8,
+    powerPointCost: 42,
+    farmPointCost: 32,
     requiresNftTowerType: 'FlashCrash',
-    description: 'Every 5th shot deals 500% damage and stuns for 0.5s',
-    specialMechanic: 'Devastating periodic strikes'
+    description: 'Every 5th shot deals 500% damage and stuns for 0.5 seconds. Devastating burst.'
   },
   {
     id: 'whale_watcher',
     name: 'Whale Watcher',
     towerType: 'WhaleWatcher',
-    baseDamage: 10,
-    range: 180,
-    fireRate: 0.5,
-    powerPointCost: 40,
-    farmPointCost: 30,
+    baseDamage: 11,
+    range: 125,
+    fireRate: 1.0,
+    powerPointCost: 36,
+    farmPointCost: 26,
     requiresNftTowerType: 'WhaleWatcher',
-    description: 'Marks strongest enemy. All towers deal +30% damage to marked target',
-    specialMechanic: 'Team-wide damage amplification'
+    description: 'Marks strongest enemy. All sources deal +30% damage to marked target.'
   },
   
-  // ============================================
-  // Support/Utility Towers
-  // ============================================
+  // === SUPPORT/UTILITY TOWERS ===
   {
-    id: 'chart_pattern_reader',
+    id: 'chart_pattern',
     name: 'Chart Pattern Reader',
     towerType: 'ChartPatternReader',
-    baseDamage: 5,
-    range: 150,
-    fireRate: 0.6,
-    powerPointCost: 30,
-    farmPointCost: 25,
-    description: 'Provides +15% farm point multiplier to nearby towers (200px radius)',
-    specialMechanic: 'Support tower for farming optimization'
+    baseDamage: 7,
+    range: 145,
+    fireRate: 0.9,
+    powerPointCost: 34,
+    farmPointCost: 24,
+    requiresNftTowerType: 'ChartPatternReader',
+    description: 'Grants +15% farm point multiplier to all towers within 200 units. Weak attacks.'
   },
   {
     id: 'order_book',
@@ -207,13 +201,24 @@ export const TOWER_DEFINITIONS: TowerDefinition[] = [
     towerType: 'OrderBook',
     baseDamage: 0,
     range: 100,
-    fireRate: 0.0,
-    powerPointCost: 45,
-    farmPointCost: 35,
+    fireRate: 0,
+    powerPointCost: 50,
+    farmPointCost: 40,
     requiresNftTowerType: 'OrderBook',
-    description: 'Creates a barrier that completely blocks 3 enemies before breaking',
-    specialMechanic: 'Pure defense, no damage'
-  }
+    description: 'Creates barrier that completely blocks 3 enemies. Barrier regenerates after wave.'
+  },
+  {
+    id: 'technical_analyst',
+    name: 'Technical Analyst',
+    towerType: 'TechnicalAnalyst',
+    baseDamage: 9,
+    range: 130,
+    fireRate: 1.0,
+    powerPointCost: 40,
+    farmPointCost: 30,
+    requiresNftTowerType: 'TechnicalAnalyst',
+    description: 'Reveals stats for next 2 waves. Provides strategic advantage. Moderate attacks.'
+  },
 ];
 
 /**
@@ -236,172 +241,42 @@ export function canAffordTower(
     return false;
   }
 
-  // If tower requires NFT and player has it, farmPointCost is ignored
-  if (tower.requiresNftTowerType && hasNFT) {
+  // If player has NFT, farmPointCost is ignored
+  if (hasNFT) {
     return true;
   }
 
-  // Otherwise, check farm points
   return farmPoints >= tower.farmPointCost;
 }
 
 /**
- * Calculate tower damage with all bonuses
+ * Get towers by category
  */
-export function calculateTowerDamage(
-  tower: TowerDefinition,
-  towerInstanceId: string,
-  currentWaveType: WaveType,
-  candleData?: any,
-  nftBonuses?: { damageMultiplier: number }
-): number {
-  let damage = tower.baseDamage;
+export function getTowersByCategory(category: 'basic' | 'wave' | 'candle' | 'economic' | 'advanced' | 'support'): TowerDefinition[] {
+  const categories: Record<string, string[]> = {
+    basic: ['basic'],
+    wave: ['bull', 'bear', 'volatility'],
+    candle: ['wick_hunter', 'body_breaker', 'gap_trader'],
+    economic: ['compound_interest', 'stop_loss', 'liquidity_pool'],
+    advanced: ['fomo_accelerator', 'fear_greed', 'flash_crash', 'whale_watcher'],
+    support: ['chart_pattern', 'order_book', 'technical_analyst']
+  };
   
-  // Apply NFT bonuses
-  if (nftBonuses?.damageMultiplier) {
-    damage *= nftBonuses.damageMultiplier;
-  }
-  
-  // Apply tower-specific mechanics
-  switch (tower.towerType) {
-    case 'WickHunter':
-      if (candleData) {
-        const wickRatio = calculateWickRatio(candleData);
-        damage *= (1 + wickRatio); // Up to 2x damage
-      }
-      break;
-      
-    case 'CompoundInterest':
-      const stacks = towerState.compoundInterestStacks.get(towerInstanceId) || 0;
-      damage *= (1 + stacks * 0.01); // +1% per stack
-      break;
-      
-    case 'BodyBreaker':
-      if (candleData) {
-        const bodyRatio = calculateBodyRatio(candleData);
-        damage *= (1 + bodyRatio * 0.5); // Up to 1.5x damage
-      }
-      break;
-      
-    case 'FlashCrash':
-      const shotCount = towerState.flashCrashCounters.get(towerInstanceId) || 0;
-      if (shotCount % 5 === 4) { // 5th shot
-        damage *= 5; // 500% damage
-      }
-      break;
-  }
-  
-  return Math.floor(damage);
+  const ids = categories[category] || [];
+  return ids.map(id => getTowerDefinition(id)).filter(Boolean) as TowerDefinition[];
 }
 
 /**
- * Calculate fire rate with modifiers
+ * Get recommended towers for wave type
  */
-export function calculateFireRate(
-  tower: TowerDefinition,
-  currentWaveType: WaveType,
-  heroClassBonus: number = 1.0
-): number {
-  let fireRate = tower.fireRate;
+export function getRecommendedTowersForWave(waveType: 'bull' | 'bear' | 'doji' | 'volatility'): TowerDefinition[] {
+  const recommendations: Record<string, string[]> = {
+    bull: ['bull', 'fomo_accelerator', 'liquidity_pool'],
+    bear: ['bear', 'stop_loss', 'whale_watcher'],
+    doji: ['liquidity_pool', 'chart_pattern', 'technical_analyst'],
+    volatility: ['volatility', 'flash_crash', 'wick_hunter']
+  };
   
-  // Apply hero class bonus (Ranger)
-  fireRate *= heroClassBonus;
-  
-  // Apply tower-specific mechanics
-  if (tower.towerType === 'FOMOAccelerator') {
-    if (currentWaveType === 'bull') {
-      fireRate *= 1.5; // +50% fire rate
-    } else if (currentWaveType === 'bear') {
-      fireRate *= 0.7; // -30% fire rate
-    }
-  }
-  
-  return fireRate;
-}
-
-/**
- * Update compound interest tower stacks
- */
-export function updateCompoundInterestStacks(towerInstanceId: string, deltaTime: number): void {
-  const currentStacks = towerState.compoundInterestStacks.get(towerInstanceId) || 0;
-  const newStacks = Math.min(currentStacks + deltaTime, 200); // Cap at 200%
-  towerState.compoundInterestStacks.set(towerInstanceId, newStacks);
-}
-
-/**
- * Reset compound interest stacks on kill
- */
-export function resetCompoundInterestStacks(towerInstanceId: string): void {
-  towerState.compoundInterestStacks.set(towerInstanceId, 0);
-}
-
-/**
- * Update flash crash counter
- */
-export function updateFlashCrashCounter(towerInstanceId: string): number {
-  const currentCount = towerState.flashCrashCounters.get(towerInstanceId) || 0;
-  const newCount = (currentCount + 1) % 5;
-  towerState.flashCrashCounters.set(towerInstanceId, newCount);
-  return newCount;
-}
-
-/**
- * Update whale watcher mark
- */
-export function updateWhaleWatcherMark(towerInstanceId: string, enemies: any[]): number | null {
-  if (enemies.length === 0) return null;
-  
-  // Find strongest enemy (highest HP)
-  const strongest = enemies.reduce((max, enemy) => 
-    enemy.hp > max.hp ? enemy : max
-  , enemies[0]);
-  
-  towerState.whaleWatcherMarks.set(towerInstanceId, strongest.id);
-  return strongest.id;
-}
-
-/**
- * Check if enemy is marked by whale watcher
- */
-export function isEnemyMarked(enemyId: number): boolean {
-  return Array.from(towerState.whaleWatcherMarks.values()).includes(enemyId);
-}
-
-/**
- * Calculate wick ratio from candle data
- */
-function calculateWickRatio(candle: any): number {
-  const bodySize = Math.abs(candle.close - candle.open);
-  const totalRange = candle.high - candle.low;
-  const wickSize = totalRange - bodySize;
-  
-  if (totalRange === 0) return 0;
-  return Math.min(wickSize / totalRange, 1.0);
-}
-
-/**
- * Calculate body ratio from candle data
- */
-function calculateBodyRatio(candle: any): number {
-  const bodySize = Math.abs(candle.close - candle.open);
-  const totalRange = candle.high - candle.low;
-  
-  if (totalRange === 0) return 0;
-  return Math.min(bodySize / totalRange, 1.0);
-}
-
-/**
- * Get tower state for debugging
- */
-export function getTowerState(): TowerState {
-  return towerState;
-}
-
-/**
- * Reset tower state (for new game)
- */
-export function resetTowerState(): void {
-  towerState.compoundInterestStacks.clear();
-  towerState.flashCrashCounters.clear();
-  towerState.whaleWatcherMarks.clear();
+  const ids = recommendations[waveType] || ['basic'];
+  return ids.map(id => getTowerDefinition(id)).filter(Boolean) as TowerDefinition[];
 }
