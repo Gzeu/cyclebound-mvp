@@ -257,6 +257,7 @@ function updateTowerButtons(): void {
     return;
   }
 
+  const runState = currentRunState;
   const walletState = getWalletState();
   const towerButtons = document.querySelectorAll('.tower-button');
   
@@ -275,8 +276,8 @@ function updateTowerButtons(): void {
     const hasNFT = walletState.towerNFTs.some(nft => nft.towerType === towerDef.towerType);
     const canAfford = canAffordTower(
       towerDef,
-      currentRunState.powerPoints,
-      currentRunState.farmPointsEarned,
+      runState.powerPoints,
+      runState.farmPointsEarned,
       hasNFT
     );
 
