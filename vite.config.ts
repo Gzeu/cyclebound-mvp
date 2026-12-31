@@ -13,4 +13,4 @@ export default defineConfig({
     strictPort: true,
     host: true
   }
-}) as any;
+});
