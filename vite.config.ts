@@ -13,6 +13,5 @@ export default defineConfig({
     strictPort: true,
     host: '0.0.0.0'
   },
-  clearScreen: false,
   clearScreen: false
 });
